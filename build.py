@@ -159,6 +159,11 @@ PLACEHOLDERS = [
 def main():
     (OUT / "assets").mkdir(parents=True, exist_ok=True)
     shutil.copy(SRC / "theme.css", OUT / "assets" / "theme.css")
+    with open(OUT / "assets" / "theme.css", "a", encoding="utf-8") as f:
+        f.write("\n/* app: sidebar/cards are anchors in the standalone build */\n"
+                "a.nav-item, a.card, a.fleet-row, a.brand { text-decoration: none; }\n"
+                "a.nav-item:hover { background: var(--surface-subtle); }\n"
+                "a.card { color: inherit; }\n")
 
     convert("00-dashboard-light.html", "index.html", "dash", "OPC · 仪表盘", extra=[
         # make the throughput bars hoverable via JS hook

@@ -216,3 +216,8 @@ html, body {
   font-size: 12.5px; min-width: 220px;
 }
 .kbd { font-family: var(--font-mono); font-size: 10px; border: 1px solid var(--border-strong); border-radius: 4px; padding: 1px 5px; margin-left: auto; color: var(--ink-faint); }
+
+/* app: sidebar/cards are anchors in the standalone build */
+a.nav-item, a.card, a.fleet-row, a.brand { text-decoration: none; }
+a.nav-item:hover { background: var(--surface-subtle); }
+a.card { color: inherit; }
