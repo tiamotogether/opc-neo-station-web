@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OPC · GAEA-618</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .detail { display: flex; min-width: 0; flex: 1; }
+  .center { flex: 1; min-width: 0; padding: 24px 30px; overflow: hidden; }
+  .rail { width: 296px; flex: none; border-left: 1px solid var(--border-soft); background: var(--surface-rail); padding: 20px 18px; }
+
+  .issue-id-row { display: flex; align-items: center; gap: 10px; }
+  .issue-id { font-family: var(--font-mono); font-size: 12px; color: var(--jc-blue-600); letter-spacing: .06em; font-weight: 500; }
+  .issue-title { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--ink-strong); line-height: 1.3; margin: 10px 0 14px; }
+  .desc { font-size: 14px; line-height: 1.75; color: var(--ink-body); background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: var(--radius-md); padding: 14px 16px; box-shadow: var(--shadow-card); }
+
+  .sec-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: .22em; color: var(--ink-faint); margin: 22px 0 10px; display: flex; align-items: center; gap: 8px; }
+  .sec-label::after { content: ""; flex: 1; height: 1px; background: var(--border-soft); }
+
+  .subtask { display: flex; align-items: center; gap: 10px; background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 12px; margin-bottom: 7px; box-shadow: var(--shadow-card); }
+  .subtask .id { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); }
+  .subtask .name { font-size: 13px; font-weight: 500; color: var(--ink-strong); }
+  .subtask .stage { margin-left: auto; }
+
+  .tl { position: relative; padding-left: 22px; }
+  .tl::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 1.5px; background: var(--border-strong); }
+  .tl-item { position: relative; margin-bottom: 14px; }
+  .tl-item .node { position: absolute; left: -22px; top: 3px; width: 15px; height: 15px; border-radius: 50%; background: var(--surface-page); border: 2px solid var(--border-strong); }
+  .tl-item.agent-live .node { border-color: var(--signal); background: #FFF3EA; box-shadow: 0 0 0 3px var(--signal-ring); }
+  .tl-meta { font-size: 12px; color: var(--ink-soft); margin-bottom: 6px; }
+  .tl-meta b { color: var(--ink-strong); font-weight: 600; }
+  .tl-meta .t { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); margin-left: 6px; }
+  .comment-card { background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: var(--radius-md); padding: 12px 14px; font-size: 13.5px; line-height: 1.7; color: var(--ink-body); box-shadow: var(--shadow-card); }
+
+  /* live agent terminal card — 彩带 signal use */
+  .term { border: 1px solid rgba(240, 88, 42, .4); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-card); background: var(--surface-card); }
+  .term-head { display: flex; align-items: center; gap: 9px; padding: 9px 13px; background: linear-gradient(90deg, #FFF3EA, #FFFDFB); border-bottom: 1px dashed rgba(240, 88, 42, .3); }
+  .term-head .avatar { width: 22px; height: 22px; font-size: 9px; }
+  .term-head b { font-size: 12.5px; color: var(--ink-strong); }
+  .term-head .live { margin-left: auto; font-family: var(--font-mono); font-size: 9.5px; color: var(--signal); letter-spacing: .18em; display: flex; align-items: center; gap: 6px; }
+  .term-head .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 3px var(--signal-ring); }
+  .term-body { padding: 11px 14px; font-family: var(--font-mono); font-size: 11px; line-height: 1.9; color: var(--ink-body); }
+  .term-body .ok { color: var(--ok); }
+  .term-body .run { color: #A34415; }
+  .term-body .dim { color: var(--ink-faint); }
+  .term-foot { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--border-soft); font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); }
+  .meter { flex: 1; height: 5px; border-radius: 999px; background: var(--surface-inset); overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 46%; background: var(--grad-cai); border-radius: 999px; }
+
+  /* right rail */
+  .prop { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 12.5px; }
+  .prop .k { width: 84px; flex: none; color: var(--ink-faint); font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; }
+  .prop .v { color: var(--ink-strong); font-weight: 500; display: flex; align-items: center; gap: 7px; }
+  .rail .sec-label { margin-top: 18px; }
+  .pr-card { background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow-card); }
+  .pr-card .t { font-size: 12.5px; font-weight: 600; color: var(--ink-strong); }
+  .pr-card .m { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-soft); margin-top: 4px; }
+  .tok { font-family: var(--font-mono); font-size: 11px; color: var(--ink-body); display: flex; justify-content: space-between; padding: 4px 0; }
+</style>
+</head>
+<body>
+<div class="atmosphere"></div>
+<div class="app">
+
+  <aside class="sidebar">
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <div class="brand-mark"></div>
+      <div><div class="brand-name">OPC</div><div class="brand-sub">NEO STATION</div></div>
+    </a>
+
+    <a class="nav-item" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>
+      仪表盘
+    </a>
+    <a class="nav-item" href="inbox.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 3h5L16 13h5"/></svg>
+      收件箱 <span class="count">3</span>
+    </a>
+    <a class="nav-item" href="my-issues.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 19c1-3 3-4.2 5.5-4.2s4.5 1.2 5.5 4.2"/></svg>
+      我的 issue
+    </a>
+    <div class="nav-label">工作区</div>
+    <a class="nav-item active" href="issues.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="11" rx="1.5"/></svg>
+      Issues <span class="count">128</span>
+    </a>
+    <a class="nav-item" href="projects.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5.5v9L12 22l-9-5.5v-9L12 2z"/></svg>
+      项目 <span class="count">6</span>
+    </a>
+    <a class="nav-item" href="autopilots.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke-linejoin="round"/></svg>
+      自动化 <span class="count">4</span>
+    </a>
+    <a class="nav-item" href="agents.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V3M8 12h.01M16 12h.01M9 16h6"/></svg>
+      智能体 <span class="count">9</span>
+    </a>
+    <a class="nav-item" href="squads.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15.5 19c.4-1.8 1.6-3 3.5-3"/></svg>
+      小队 <span class="count">3</span>
+    </a>
+    <a class="nav-item" href="usage.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke-linecap="round"/></svg>
+      用量
+    </a>
+
+    <div class="fleet">
+      <div class="fleet-head"><span class="pulse"></span><span>舰队 · 2 执行中</span></div>
+      <a class="fleet-row" href="agents.html" style="text-decoration:none">
+        <div class="avatar agent working">DC</div>
+        <div><div class="fleet-name">Dev_Claude</div><div class="fleet-task">GAEA-618 · 京彩主题落地</div></div>
+      </a>
+      <a class="fleet-row" href="agents.html" style="text-decoration:none">
+        <div class="avatar agent working">GB</div>
+        <div><div class="fleet-name">GPT-Boy</div><div class="fleet-task">GAEA-604 · API 联调</div></div>
+      </a>
+    </div>
+
+    <div class="sidebar-bottom">
+      <a class="nav-item" href="settings.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.5a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.5h4l.4-2.5a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2z"/></svg>
+        设置
+      </a>
+      <div class="account">
+        <div class="avatar human">王</div>
+        <div class="who"><b>王均起</b><span>OWNER</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="crumb"><b>GAEA_AI Neo Station</b> / <a href="issues.html" style="color:inherit">Issues</a> / GAEA-618</span>
+      <div style="margin-left:auto; display:flex; gap:8px">
+        <button class="btn btn-ghost">订阅</button>
+        <button class="btn btn-primary">状态：评审中 ▾</button>
+      </div>
+    </div>
+
+    <div class="detail">
+      <div class="center">
+        <div class="issue-id-row">
+          <span class="issue-id">GAEA-618</span>
+          <span class="chip" style="background:#E7F0FE;color:#1240A8;border-color:#C7D9F2">◔ 评审中</span>
+          <span class="chip" style="background:#FDECEC;color:#DE3B44;border-color:#F6CDD0">P1</span>
+        </div>
+        <h1 class="issue-title">OPC 平台 Web 页面设计 · 京彩浅色主题改版</h1>
+        <div class="desc">在现有运行逻辑不变的前提下重塑前端视觉层：主题切换为浅色系为主，色板向「京彩大创」（北京大学生创新创业大赛）主视觉靠拢——京彩蓝作为品牌主色、彩带橙作为 Agent 活动信号色。导航同步精简：移除 CONFIGURE 分区与 Runtimes / Skills 页面（逻辑保留），Settings 移至侧栏底部。</div>
+
+        <div class="sec-label">子任务 · 阶段 1 / 2</div>
+        <div class="subtask">
+          <svg class="ring" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.2" fill="#17976B"/><path d="M4.2 7.2l2 2 3.6-4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="id">GAEA-618-1</span><span class="name">京彩色板令牌定义（OKLCH → tokens.css）</span>
+          <span class="stage chip">阶段 1</span>
+        </div>
+        <div class="subtask">
+          <svg class="ring" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.4" fill="none" stroke="#F3D9C9" stroke-width="2"/><path d="M7 1.6 A5.4 5.4 0 0 1 12.4 7" fill="none" stroke="#F0582A" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="id">GAEA-618-2</span><span class="name">侧栏信息架构调整：Settings 移至底部</span>
+          <span class="stage chip">阶段 1</span>
+        </div>
+        <div class="subtask">
+          <svg class="ring" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.4" fill="none" stroke="#93A6C6" stroke-width="2" stroke-dasharray="2.4 2.6"/></svg>
+          <span class="id">GAEA-618-3</span><span class="name">六视图浅色回归验证 + 桌面端皮肤同步</span>
+          <span class="stage chip">阶段 2</span>
+        </div>
+
+        <div class="sec-label">动态</div>
+        <div class="tl">
+          <div class="tl-item">
+            <span class="node"></span>
+            <div class="tl-meta"><b>王均起</b> 评论 <span class="t">07-03 14:16</span></div>
+            <div class="comment-card">页面需要有变动，runtimes 和 skill 的逻辑存在，但页面不需要；settings 页面移出放到底部，CONFIGURE 就不需要了。主题色以浅色系为主，向京彩大创的主题色系靠近。</div>
+          </div>
+          <div class="tl-item agent-live">
+            <span class="node"></span>
+            <div class="tl-meta"><b>Dev_Claude</b> 正在执行 <span class="t">运行 #42 · 12 分钟</span></div>
+            <div class="term">
+              <div class="term-head"><div class="avatar agent working">DC</div><b>Dev_Claude 全栈开发工程师</b><span class="live">实时</span></div>
+              <div class="term-body">
+                <div><span class="ok">✓</span> 检索京彩大创主视觉 · 提取品牌色 <span class="dim">#1E5EDB / #35A2E8 / #F0582A</span></div>
+                <div><span class="ok">✓</span> tokens.css · 浅色表面五级替换完成</div>
+                <div><span class="run">▸</span> 侧栏 IA 重构：CONFIGURE 移除 · Settings → bottom</div>
+                <div><span class="dim">□</span> 六视图浅色渲染 · 待运行</div>
+              </div>
+              <div class="term-foot"><span>TOKEN 46.2k / 100k</span><div class="meter"><i></i></div><span>预计 9 分钟</span></div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <span class="node"></span>
+            <div class="tl-meta"><b>Dev_Claude</b> 提交了 6 张设计稿 <span class="t">07-03 13:55</span></div>
+            <div class="comment-card" style="color:var(--ink-soft)">设计稿已完成，共 6 张图（附件）… <span style="font-family:var(--font-mono);font-size:11px">▣ 已折叠 · 讨论已解决</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- right rail -->
+      <div class="rail">
+        <div class="sec-label" style="margin-top:0">属性</div>
+        <div class="prop"><span class="k">状态</span><span class="v"><svg class="ring" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.4" fill="none" stroke="#C7D9F2" stroke-width="2"/><path d="M7 1.6 A5.4 5.4 0 1 1 1.6 7" fill="none" stroke="#2E7CE6" stroke-width="2" stroke-linecap="round"/></svg>评审中</span></div>
+        <div class="prop"><span class="k">负责人</span><span class="v"><span class="avatar agent working" style="width:20px;height:20px;font-size:8px">DC</span>Dev_Claude</span></div>
+        <div class="prop"><span class="k">创建人</span><span class="v"><span class="avatar human" style="width:20px;height:20px;font-size:8px">王</span>王均起</span></div>
+        <div class="prop"><span class="k">优先级</span><span class="v">P1 · 高</span></div>
+        <div class="prop"><span class="k">项目</span><span class="v">【产品】Neo Station</span></div>
+        <div class="prop"><span class="k">截止</span><span class="v" style="font-family:var(--font-mono);font-size:12px">2026-07-05</span></div>
+
+        <div class="sec-label">关联 PR</div>
+        <div class="pr-card">
+          <div class="t">feat(ui): 京彩 day theme tokens</div>
+          <div class="m">#147 · 开启中 · 检查 5/6 ✓</div>
+        </div>
+
+        <div class="sec-label">TOKEN 用量</div>
+        <div class="tok"><span>今日</span><span>46.2k</span></div>
+        <div class="tok"><span>本 issue 累计</span><span>212.8k</span></div>
+        <div class="meter" style="margin-top:6px"><i style="width:46%"></i></div>
+
+        <div class="sec-label">元数据</div>
+        <div class="tok"><span>pr_url</span><span>#147</span></div>
+        <div class="tok"><span>decision</span><span>light-first</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

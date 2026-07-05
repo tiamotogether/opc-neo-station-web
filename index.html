@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OPC · 仪表盘</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .page-pad { padding: 18px 24px 24px; }
+  .dash-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
+  .page-title { font-family: var(--font-display); font-size: 21px; font-weight: 700; color: var(--ink-strong); }
+  .dash-date { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); letter-spacing: .06em; }
+  .range { margin-left: auto; display: flex; background: var(--surface-inset); border-radius: 9px; padding: 3px; gap: 2px; }
+  .range span { padding: 5px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+  .range span.on { background: var(--surface-card); color: var(--jc-blue-700); box-shadow: var(--shadow-card); }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+  .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; }
+  .panel { background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); padding: 15px 17px; box-shadow: var(--shadow-card); position: relative; }
+  .panel h3 { font-size: 13px; font-weight: 600; color: var(--ink-strong); margin-bottom: 2px; }
+  .panel .h-sub { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); letter-spacing: .08em; }
+
+  /* stat tiles */
+  .stat .k { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+  .stat .v { font-family: var(--font-display); font-size: 30px; font-weight: 700; color: var(--ink-strong); margin-top: 7px; line-height: 1; }
+  .stat .sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-soft); margin-top: 7px; }
+  .stat .sub .up { color: var(--ok); }
+  .stat.hero { background: var(--grad-cai); border: none; overflow: hidden; }
+  .stat.hero .k, .stat.hero .v, .stat.hero .sub { color: #fff; }
+  .stat.hero .k, .stat.hero .sub { opacity: .92; }
+  .stat.hero::after { content: ""; position: absolute; right: -16px; top: -20px; width: 84px; height: 84px; border-radius: 50%; border: 13px solid rgba(255,255,255,.18); }
+
+  .chart-wrap { margin-top: 12px; }
+  .axis-t, .bar-lab { font-family: var(--font-mono); font-size: 9.5px; fill: var(--ink-faint); }
+  .gridline { stroke: var(--border-soft); stroke-width: 1; }
+
+  /* tooltip demo */
+  .tip { position: absolute; background: #fff; border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: var(--shadow-pop); padding: 7px 10px; font-size: 11px; color: var(--ink-body); line-height: 1.5; }
+  .tip b { font-family: var(--font-mono); color: var(--ink-strong); }
+  .tip .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; background: #1E5EDB; margin-right: 5px; }
+
+  /* donut legend */
+  .leg { display: flex; flex-direction: column; gap: 9px; }
+  .leg-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-body); }
+  .leg-row .sw { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+  .leg-row .n { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink-strong); }
+  .leg-row .pct { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); width: 34px; text-align: right; }
+  .donut-center { position: absolute; text-align: center; }
+  .donut-center b { font-family: var(--font-display); font-size: 26px; color: var(--ink-strong); display: block; line-height: 1; }
+  .donut-center span { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-faint); letter-spacing: .12em; }
+
+  /* agent run h-bars */
+  .hrow { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .hrow .name { width: 96px; flex: none; font-size: 12px; font-weight: 500; color: var(--ink-strong); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .hrow .name .wdot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 2.5px var(--signal-ring); flex: none; }
+  .hrow .track { flex: 1; height: 12px; border-radius: 4px; background: var(--surface-subtle); overflow: hidden; }
+  .hrow .track i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #2E7CE6; }
+  .hrow .val { width: 30px; flex: none; text-align: right; font-family: var(--font-mono); font-size: 11px; color: var(--ink-strong); }
+
+  /* activity feed */
+  .feed-row { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--border-soft); align-items: flex-start; }
+  .feed-row:last-child { border-bottom: none; }
+  .feed-row .avatar { width: 24px; height: 24px; font-size: 9.5px; }
+  .feed-row p { font-size: 12.5px; line-height: 1.55; color: var(--ink-body); }
+  .feed-row p b { color: var(--ink-strong); font-weight: 600; }
+  .feed-row p code { font-family: var(--font-mono); font-size: 11px; color: var(--jc-blue-700); }
+  .feed-row .t { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); flex: none; }
+
+  /* project progress */
+  .proj-row { padding: 10px 0; border-bottom: 1px dashed var(--border-soft); }
+  .proj-row:last-child { border-bottom: none; }
+  .proj-row .top { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; }
+  .proj-row .top b { font-size: 12.5px; color: var(--ink-strong); font-weight: 600; }
+  .proj-row .top span { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-soft); }
+  .proj-row .bar { height: 7px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; }
+  .proj-row .bar i { display: block; height: 100%; border-radius: 999px; background: var(--grad-jing); }
+</style>
+</head>
+<body>
+<div class="atmosphere"></div>
+<div class="app">
+
+  <aside class="sidebar">
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <div class="brand-mark"></div>
+      <div><div class="brand-name">OPC</div><div class="brand-sub">NEO STATION</div></div>
+    </a>
+
+    <a class="nav-item active" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>
+      仪表盘
+    </a>
+    <a class="nav-item" href="inbox.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 3h5L16 13h5"/></svg>
+      收件箱 <span class="count">3</span>
+    </a>
+    <a class="nav-item" href="my-issues.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 19c1-3 3-4.2 5.5-4.2s4.5 1.2 5.5 4.2"/></svg>
+      我的 issue
+    </a>
+    <div class="nav-label">工作区</div>
+    <a class="nav-item" href="issues.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="11" rx="1.5"/></svg>
+      Issues <span class="count">128</span>
+    </a>
+    <a class="nav-item" href="projects.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5.5v9L12 22l-9-5.5v-9L12 2z"/></svg>
+      项目 <span class="count">6</span>
+    </a>
+    <a class="nav-item" href="autopilots.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke-linejoin="round"/></svg>
+      自动化 <span class="count">4</span>
+    </a>
+    <a class="nav-item" href="agents.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V3M8 12h.01M16 12h.01M9 16h6"/></svg>
+      智能体 <span class="count">9</span>
+    </a>
+    <a class="nav-item" href="squads.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15.5 19c.4-1.8 1.6-3 3.5-3"/></svg>
+      小队 <span class="count">3</span>
+    </a>
+    <a class="nav-item" href="usage.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke-linecap="round"/></svg>
+      用量
+    </a>
+
+    <div class="fleet">
+      <div class="fleet-head"><span class="pulse"></span><span>舰队 · 2 执行中</span></div>
+      <a class="fleet-row" href="agents.html" style="text-decoration:none">
+        <div class="avatar agent working">DC</div>
+        <div><div class="fleet-name">Dev_Claude</div><div class="fleet-task">GAEA-618 · 京彩主题落地</div></div>
+      </a>
+      <a class="fleet-row" href="agents.html" style="text-decoration:none">
+        <div class="avatar agent working">GB</div>
+        <div><div class="fleet-name">GPT-Boy</div><div class="fleet-task">GAEA-604 · API 联调</div></div>
+      </a>
+    </div>
+
+    <div class="sidebar-bottom">
+      <a class="nav-item" href="settings.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.5a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.5h4l.4-2.5a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2z"/></svg>
+        设置
+      </a>
+      <div class="account">
+        <div class="avatar human">王</div>
+        <div class="who"><b>王均起</b><span>OWNER</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="crumb"><b>GAEA_AI Neo Station</b> / 仪表盘</span>
+      <div style="margin-left:auto" class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
+        搜索 issue、成员、智能体…
+        <span class="kbd">⌘K</span>
+      </div>
+      <button class="btn btn-primary">＋ 新建 Issue</button>
+    </div>
+
+    <div class="page-pad">
+      <div class="dash-head">
+        <span class="page-title">仪表盘</span>
+        <span class="dash-date">2026-07-04 · 周六 · 工作区纵览</span>
+        <div class="range"><span class="on">近 14 日</span><span>近 30 日</span><span>本季度</span></div>
+      </div>
+
+      <div class="grid">
+
+        <!-- stat tiles -->
+        <div class="panel stat c3">
+          <div class="k">进行中 Issue</div>
+          <div class="v">24</div>
+          <div class="sub"><span class="up">▲ 3</span> 今日新增 · 全部 128</div>
+        </div>
+        <div class="panel stat c3">
+          <div class="k">本周完成</div>
+          <div class="v">31</div>
+          <div class="sub"><span class="up">▲ 12%</span> 对比上周</div>
+        </div>
+        <div class="panel stat hero c3">
+          <div class="k">舰队 · 执行中</div>
+          <div class="v">2<span style="font-size:16px;opacity:.85"> / 9</span></div>
+          <div class="sub">GAEA-618 · GAEA-604</div>
+        </div>
+        <div class="panel stat c3">
+          <div class="k">本月 Token 用量</div>
+          <div class="v">4.6<span style="font-size:16px;color:var(--ink-faint)">M</span></div>
+          <div class="sub">额度 12M · 已用 38%</div>
+        </div>
+
+        <!-- throughput bar chart -->
+        <div class="panel c7">
+          <h3>Issue 吞吐 · 每日完成数</h3>
+          <div class="h-sub">近 14 日 · 共 51 个</div>
+          <div class="chart-wrap">
+            <svg id="tp-chart" width="100%" height="212" viewBox="0 0 660 212">
+              <line class="gridline" x1="34" y1="24"  x2="650" y2="24"/>
+              <line class="gridline" x1="34" y1="76"  x2="650" y2="76"/>
+              <line class="gridline" x1="34" y1="128" x2="650" y2="128"/>
+              <line x1="34" y1="180" x2="650" y2="180" stroke="var(--border-strong)" stroke-width="1"/>
+              <text class="axis-t" x="26" y="27" text-anchor="end">6</text>
+              <text class="axis-t" x="26" y="79" text-anchor="end">4</text>
+              <text class="axis-t" x="26" y="131" text-anchor="end">2</text>
+              <g clip-path="url(#clipBase)">
+                <clipPath id="clipBase"><rect x="0" y="0" width="660" height="180"/></clipPath>
+                <rect x="44"  y="128" width="28" height="56"  rx="4" fill="#7CA9EE"/>
+                <rect x="88"  y="102" width="28" height="82"  rx="4" fill="#7CA9EE"/>
+                <rect x="132" y="154" width="28" height="30"  rx="4" fill="#7CA9EE"/>
+                <rect x="176" y="76"  width="28" height="108" rx="4" fill="#7CA9EE"/>
+                <rect x="220" y="102" width="28" height="82"  rx="4" fill="#7CA9EE"/>
+                <rect x="264" y="50"  width="28" height="134" rx="4" fill="#7CA9EE"/>
+                <rect x="308" y="128" width="28" height="56"  rx="4" fill="#7CA9EE"/>
+                <rect x="352" y="24"  width="28" height="160" rx="4" fill="#7CA9EE"/>
+                <rect x="396" y="76"  width="28" height="108" rx="4" fill="#7CA9EE"/>
+                <rect x="440" y="102" width="28" height="82"  rx="4" fill="#7CA9EE"/>
+                <rect x="484" y="50"  width="28" height="134" rx="4" fill="#7CA9EE"/>
+                <rect x="528" y="76"  width="28" height="108" rx="4" fill="#7CA9EE"/>
+                <rect x="572" y="24"  width="28" height="160" rx="4" fill="#1E5EDB"/>
+                <rect x="616" y="102" width="28" height="82"  rx="4" fill="#7CA9EE"/>
+              </g>
+              <text class="bar-lab" x="366" y="16" fill="var(--ink-soft)">6</text>
+              <text class="axis-t" x="58"  y="198" text-anchor="middle">6/21</text>
+              <text class="axis-t" x="190" y="198" text-anchor="middle">6/24</text>
+              <text class="axis-t" x="322" y="198" text-anchor="middle">6/27</text>
+              <text class="axis-t" x="454" y="198" text-anchor="middle">6/30</text>
+              <text class="axis-t" x="586" y="198" text-anchor="middle">7/03</text>
+            </svg>
+            <div class="tip" id="tp-tip" style="right:44px; top:20px"><span class="dot"></span>7 月 3 日<br><b>完成 6 个</b> · 智能体 4 / 成员 2</div>
+          </div>
+        </div>
+
+        <!-- status donut -->
+        <div class="panel c5">
+          <h3>Issue 状态分布</h3>
+          <div class="h-sub">全部 128 个 · 实时</div>
+          <div class="chart-wrap" style="display:flex; align-items:center; gap:20px">
+            <div style="position:relative; width:170px; height:170px; display:grid; place-items:center">
+              <svg width="170" height="170" viewBox="0 0 170 170" style="transform:rotate(-90deg)">
+                <circle cx="85" cy="85" r="60" fill="none" stroke="#2E7CE6" stroke-width="23" stroke-dasharray="30.9 346.1" stroke-dashoffset="0"/>
+                <circle cx="85" cy="85" r="60" fill="none" stroke="#F0582A" stroke-width="23" stroke-dasharray="42.2 334.8" stroke-dashoffset="-33.9"/>
+                <circle cx="85" cy="85" r="60" fill="none" stroke="#6B87C7" stroke-width="23" stroke-dasharray="125.2 251.8" stroke-dashoffset="-79.1"/>
+                <circle cx="85" cy="85" r="60" fill="none" stroke="#17976B" stroke-width="23" stroke-dasharray="166.7 210.3" stroke-dashoffset="-207.3"/>
+              </svg>
+              <div class="donut-center"><b>128</b><span>全部 ISSUE</span></div>
+            </div>
+            <div class="leg" style="flex:1">
+              <div class="leg-row"><span class="sw" style="background:#17976B"></span>已完成<span class="n">58</span><span class="pct">45%</span></div>
+              <div class="leg-row"><span class="sw" style="background:#6B87C7"></span>待办 / 积压<span class="n">44</span><span class="pct">34%</span></div>
+              <div class="leg-row"><span class="sw" style="background:#F0582A"></span>进行中<span class="n">15</span><span class="pct">12%</span></div>
+              <div class="leg-row"><span class="sw" style="background:#2E7CE6"></span>评审中<span class="n">11</span><span class="pct">9%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- agent runs ranking -->
+        <div class="panel c4">
+          <h3>智能体运行量</h3>
+          <div class="h-sub">近 7 日 · 共 128 次 · ● = 执行中</div>
+          <div class="hrow"><span class="name"><span class="wdot"></span>Dev_Claude</span><div class="track"><i style="width:100%"></i></div><span class="val">38</span></div>
+          <div class="hrow"><span class="name">QA_Runner</span><div class="track"><i style="width:87%"></i></div><span class="val">33</span></div>
+          <div class="hrow"><span class="name"><span class="wdot"></span>GPT-Boy</span><div class="track"><i style="width:76%"></i></div><span class="val">29</span></div>
+          <div class="hrow"><span class="name">Sec_Auditor</span><div class="track"><i style="width:45%"></i></div><span class="val">17</span></div>
+          <div class="hrow"><span class="name">Doc_Writer</span><div class="track"><i style="width:29%"></i></div><span class="val">11</span></div>
+        </div>
+
+        <!-- activity feed -->
+        <div class="panel c5">
+          <h3>最近动态</h3>
+          <div class="h-sub">工作区全部</div>
+          <div style="margin-top:6px">
+            <div class="feed-row"><div class="avatar agent working">DC</div><p><b>Dev_Claude</b> 提交了 <code>GAEA-618</code> 的 v3 设计稿</p><span class="t">刚刚</span></div>
+            <div class="feed-row"><div class="avatar human">王</div><p><b>王均起</b> 评论了 <code>GAEA-618</code>：要求中文页面、新增仪表盘</p><span class="t">14:07</span></div>
+            <div class="feed-row"><div class="avatar agent working">GB</div><p><b>GPT-Boy</b> 打开了 PR <code>#146</code> · 评论分页游标</p><span class="t">13:42</span></div>
+            <div class="feed-row"><div class="avatar agent">QA</div><p><b>QA_Runner</b> 完成 <code>GAEA-612</code> 回归 · 42 用例全部通过</p><span class="t">11:20</span></div>
+            <div class="feed-row"><div class="avatar human" style="background:#17976B">陈</div><p><b>陈默</b> 将 <code>GAEA-611</code> 标记为已完成</p><span class="t">10:03</span></div>
+          </div>
+        </div>
+
+        <!-- project progress -->
+        <div class="panel c3">
+          <h3>项目进度</h3>
+          <div class="h-sub">6 个进行中</div>
+          <div class="proj-row"><div class="top"><b>【产品】Neo Station</b><span>72%</span></div><div class="bar"><i style="width:72%"></i></div></div>
+          <div class="proj-row"><div class="top"><b>移动端适配</b><span>45%</span></div><div class="bar"><i style="width:45%"></i></div></div>
+          <div class="proj-row"><div class="top"><b>开放 API v2</b><span>28%</span></div><div class="bar"><i style="width:28%"></i></div></div>
+          <div class="proj-row"><div class="top"><b>安全合规专项</b><span>81%</span></div><div class="bar"><i style="width:81%"></i></div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

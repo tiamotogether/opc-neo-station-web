@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OPC · 智能体舰队</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .page-pad { padding: 20px 24px; }
+  .page-title { font-family: var(--font-display); font-size: 21px; font-weight: 700; color: var(--ink-strong); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 20px; }
+  .stat {
+    background: var(--surface-card); border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg); padding: 15px 17px; box-shadow: var(--shadow-card);
+    position: relative; overflow: hidden;
+  }
+  .stat .k { font-family: var(--font-mono); font-size: 10px; letter-spacing: .2em; color: var(--ink-faint); }
+  .stat .v { font-family: var(--font-display); font-size: 30px; font-weight: 700; color: var(--ink-strong); margin-top: 8px; line-height: 1; }
+  .stat .sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-soft); margin-top: 7px; }
+
+  /* Working-now: the hero stat, 彩带 gradient */
+  .stat.hero { background: var(--grad-cai); border: none; color: #fff; }
+  .stat.hero .k { color: rgba(255,255,255,.85); }
+  .stat.hero .v { color: #fff; }
+  .stat.hero .sub { color: rgba(255,255,255,.9); }
+  .stat.hero::after {
+    content: ""; position: absolute; right: -18px; top: -22px; width: 90px; height: 90px;
+    border-radius: 50%; border: 14px solid rgba(255,255,255,.18);
+  }
+  .stat.blue .v { color: var(--jc-blue-600); }
+
+  .table-tools { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .seg { display: flex; background: var(--surface-inset); border-radius: 9px; padding: 3px; gap: 2px; }
+  .seg span { padding: 5px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+  .seg span.on { background: var(--surface-card); color: var(--jc-blue-700); box-shadow: var(--shadow-card); }
+
+  table { width: 100%; border-collapse: collapse; background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); }
+  thead th { font-family: var(--font-mono); font-size: 10px; letter-spacing: .18em; color: var(--ink-faint); text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--border-soft); background: var(--surface-rail); font-weight: 500; }
+  tbody td { padding: 13px 16px; border-bottom: 1px solid var(--border-soft); font-size: 13px; color: var(--ink-body); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  tr.working-row { background: linear-gradient(90deg, #FFF4EC 0%, rgba(255, 244, 236, 0) 55%); }
+  .agent-cell { display: flex; align-items: center; gap: 11px; }
+  .agent-cell b { display: block; font-size: 13.5px; color: var(--ink-strong); }
+  .agent-cell span { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); }
+  .st { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em; padding: 3px 10px; border-radius: 999px; }
+  .st.work { background: var(--signal-soft); color: #A34415; }
+  .st.work::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 3px var(--signal-ring); }
+  .st.idle { background: var(--surface-subtle); color: var(--ink-soft); }
+  .st.idle::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-faint); }
+  .st.off { background: var(--surface-inset); color: var(--ink-faint); }
+  .st.off::before { content: "○"; font-size: 8px; }
+  .mono { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-body); }
+  .rate-ok { color: var(--ok); font-weight: 500; }
+  .spark { display: block; }
+</style>
+</head>
+<body>
+<div class="atmosphere"></div>
+<div class="app">
+
+  <aside class="sidebar">
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <div class="brand-mark"></div>
+      <div><div class="brand-name">OPC</div><div class="brand-sub">NEO STATION</div></div>
+    </a>
+
+    <a class="nav-item" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>
+      仪表盘
+    </a>
+    <a class="nav-item" href="inbox.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 3h5L16 13h5"/></svg>
+      收件箱 <span class="count">3</span>
+    </a>
+    <a class="nav-item" href="my-issues.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 19c1-3 3-4.2 5.5-4.2s4.5 1.2 5.5 4.2"/></svg>
+      我的 issue
+    </a>
+    <div class="nav-label">工作区</div>
+    <a class="nav-item" href="issues.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="11" rx="1.5"/></svg>
+      Issues <span class="count">128</span>
+    </a>
+    <a class="nav-item" href="projects.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5.5v9L12 22l-9-5.5v-9L12 2z"/></svg>
+      项目 <span class="count">6</span>
+    </a>
+    <a class="nav-item" href="autopilots.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke-linejoin="round"/></svg>
+      自动化 <span class="count">4</span>
+    </a>
+    <a class="nav-item active" href="agents.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V3M8 12h.01M16 12h.01M9 16h6"/></svg>
+      智能体 <span class="count">9</span>
+    </a>
+    <a class="nav-item" href="squads.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15.5 19c.4-1.8 1.6-3 3.5-3"/></svg>
+      小队 <span class="count">3</span>
+    </a>
+    <a class="nav-item" href="usage.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke-linecap="round"/></svg>
+      用量
+    </a>
+
+    <div class="fleet">
+      <div class="fleet-head"><span class="pulse"></span><span>舰队 · 2 执行中</span></div>
+      <a class="fleet-row" href="agents.html" style="text-decoration:none">
+        <div class="avatar agent working">DC</div>
+        <div><div class="fleet-name">Dev_Claude</div><div class="fleet-task">GAEA-618 · 京彩主题落地</div></div>
+      </a>
+      <a class="fleet-row" href="agents.html" style="text-decoration:none">
+        <div class="avatar agent working">GB</div>
+        <div><div class="fleet-name">GPT-Boy</div><div class="fleet-task">GAEA-604 · API 联调</div></div>
+      </a>
+    </div>
+
+    <div class="sidebar-bottom">
+      <a class="nav-item" href="settings.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.5a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.5h4l.4-2.5a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2z"/></svg>
+        设置
+      </a>
+      <div class="account">
+        <div class="avatar human">王</div>
+        <div class="who"><b>王均起</b><span>OWNER</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="crumb"><b>GAEA_AI Neo Station</b> / 智能体</span>
+      <div style="margin-left:auto" class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
+        搜索智能体…
+        <span class="kbd">⌘K</span>
+      </div>
+      <button class="btn btn-primary">＋ 新建智能体</button>
+    </div>
+
+    <div class="page-pad">
+      <div class="page-title">智能体舰队</div>
+
+      <div class="stats">
+        <div class="stat hero">
+          <div class="k">正在工作</div>
+          <div class="v">2</div>
+          <div class="sub">GAEA-618 · GAEA-604</div>
+        </div>
+        <div class="stat blue">
+          <div class="k">在线 / 总数</div>
+          <div class="v">7<span style="font-size:16px;color:var(--ink-faint)"> / 9</span></div>
+          <div class="sub">2 个运行时离线</div>
+        </div>
+        <div class="stat">
+          <div class="k">近 7 日运行</div>
+          <div class="v">143</div>
+          <div class="sub">▲ 12% 对比上周</div>
+        </div>
+        <div class="stat">
+          <div class="k">近 7 日成功率</div>
+          <div class="v" style="color:var(--ok)">94<span style="font-size:16px">%</span></div>
+          <div class="sub">9 次失败 · 全部已重试</div>
+        </div>
+      </div>
+
+      <div class="table-tools">
+        <div class="seg"><span class="on">全部</span><span>我的</span></div>
+        <span class="chip">可用性 · 全部 ▾</span>
+        <span class="chip">排序 · 最近活跃 ▾</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>智能体</th><th>状态</th><th>当前任务</th><th>近 7 日活动</th><th>运行</th><th>成功率</th></tr>
+        </thead>
+        <tbody>
+          <tr class="working-row">
+            <td><div class="agent-cell"><div class="avatar agent working">DC</div><div><b>Dev_Claude 全栈开发工程师</b><span>claude-fable-5</span></div></div></td>
+            <td><span class="st work">执行中</span></td>
+            <td class="mono">GAEA-618 · 12 分钟</td>
+            <td><svg class="spark" width="96" height="24" viewBox="0 0 96 24"><polyline points="0,18 12,15 24,16 36,9 48,12 60,6 72,10 84,4 96,7" fill="none" stroke="#F0582A" stroke-width="1.8" stroke-linecap="round"/></svg></td>
+            <td class="mono">38</td><td class="mono rate-ok">97%</td>
+          </tr>
+          <tr class="working-row">
+            <td><div class="agent-cell"><div class="avatar agent working">GB</div><div><b>GPT-Boy 后端工程师</b><span>gpt-5o-code</span></div></div></td>
+            <td><span class="st work">执行中</span></td>
+            <td class="mono">GAEA-604 · 41 分钟</td>
+            <td><svg class="spark" width="96" height="24" viewBox="0 0 96 24"><polyline points="0,16 12,17 24,12 36,14 48,8 60,11 72,7 84,9 96,5" fill="none" stroke="#F0582A" stroke-width="1.8" stroke-linecap="round"/></svg></td>
+            <td class="mono">29</td><td class="mono rate-ok">93%</td>
+          </tr>
+          <tr>
+            <td><div class="agent-cell"><div class="avatar agent">SEC</div><div><b>Sec_Auditor 安全审计</b><span>claude-opus-4-8</span></div></div></td>
+            <td><span class="st idle">空闲</span></td>
+            <td class="mono" style="color:var(--ink-faint)">—</td>
+            <td><svg class="spark" width="96" height="24" viewBox="0 0 96 24"><polyline points="0,14 12,16 24,13 36,17 48,12 60,15 72,13 84,16 96,12" fill="none" stroke="#7CA3D9" stroke-width="1.8" stroke-linecap="round"/></svg></td>
+            <td class="mono">17</td><td class="mono rate-ok">100%</td>
+          </tr>
+          <tr>
+            <td><div class="agent-cell"><div class="avatar agent">QA</div><div><b>QA_Runner 回归测试</b><span>claude-sonnet-5</span></div></div></td>
+            <td><span class="st idle">空闲</span></td>
+            <td class="mono" style="color:var(--ink-faint)">—</td>
+            <td><svg class="spark" width="96" height="24" viewBox="0 0 96 24"><polyline points="0,12 12,14 24,10 36,13 48,9 60,14 72,11 84,13 96,10" fill="none" stroke="#7CA3D9" stroke-width="1.8" stroke-linecap="round"/></svg></td>
+            <td class="mono">33</td><td class="mono rate-ok">91%</td>
+          </tr>
+          <tr>
+            <td><div class="agent-cell"><div class="avatar agent" style="opacity:.55">DOC</div><div><b>Doc_Writer 文档</b><span>claude-haiku-4-5</span></div></div></td>
+            <td><span class="st off">离线</span></td>
+            <td class="mono" style="color:var(--ink-faint)">运行时离线 · 2 小时</td>
+            <td><svg class="spark" width="96" height="24" viewBox="0 0 96 24"><polyline points="0,15 12,13 24,16 36,14 48,17 60,15 72,18 84,17 96,18" fill="none" stroke="#C3D5EE" stroke-width="1.8" stroke-linecap="round"/></svg></td>
+            <td class="mono">11</td><td class="mono">88%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

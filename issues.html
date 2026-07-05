@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OPC · Issues</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .board-head { display: flex; align-items: center; gap: 12px; padding: 18px 22px 4px; }
+  .board-title { font-family: var(--font-display); font-size: 21px; font-weight: 700; color: var(--ink-strong); letter-spacing: .02em; }
+  .view-tabs { display: flex; background: var(--surface-inset); border-radius: 9px; padding: 3px; gap: 2px; margin-left: 8px; }
+  .view-tabs a { padding: 5px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--ink-soft); text-decoration: none; }
+  .view-tabs a.on { background: var(--surface-card); color: var(--jc-blue-700); box-shadow: var(--shadow-card); }
+  .scope-tabs { display: flex; gap: 16px; margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+  .scope-tabs span.on { color: var(--jc-blue-700); border-bottom: 2px solid var(--jc-blue-600); padding-bottom: 3px; }
+
+  .filter-row { display: flex; gap: 8px; padding: 12px 22px 14px; align-items: center; }
+
+  .board { display: flex; gap: 14px; padding: 4px 22px 26px; align-items: flex-start; overflow: hidden; }
+  .col { width: 296px; flex: none; }
+  .col-head { display: flex; align-items: center; gap: 8px; padding: 8px 6px 10px; }
+  .col-head .name { font-family: var(--font-display); font-size: 12.5px; font-weight: 600; letter-spacing: .1em; color: var(--ink-strong); }
+  .col-head .n { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+  .col-head .add { margin-left: auto; color: var(--ink-faint); font-size: 16px; line-height: 1; }
+
+  .card {
+    background: var(--surface-card); border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md); box-shadow: var(--shadow-card);
+    padding: 12px 13px; margin-bottom: 10px; position: relative;
+  }
+  .card .id { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); letter-spacing: .05em; }
+  .card h4 { font-size: 13.5px; font-weight: 600; color: var(--ink-strong); line-height: 1.42; margin: 5px 0 9px; }
+  .card-foot { display: flex; align-items: center; gap: 7px; }
+  .card-foot .avatar { width: 20px; height: 20px; font-size: 8.5px; border-radius: 50%; }
+  .card-foot .avatar.agent { border-radius: 6px; }
+  .tag { font-family: var(--font-mono); font-size: 9.5px; padding: 2px 7px; border-radius: 999px; letter-spacing: .03em; }
+  .tag.feat { background: #E7F0FE; color: var(--jc-blue-700); }
+  .tag.design { background: #FDF3E3; color: #B26A00; }
+  .tag.infra { background: #E5F5EE; color: var(--ok); }
+  .tag.p-high { background: #FDECEC; color: var(--danger); }
+  .due { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); }
+
+  /* Agent working card — the ONLY place the 彩带 gradient appears */
+  .card.working { border-color: rgba(240, 88, 42, .35); }
+  .card.working::before {
+    content: ""; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 3.5px;
+    border-radius: 0 4px 4px 0; background: var(--grad-cai);
+  }
+  .livebar {
+    margin-top: 9px; display: flex; align-items: center; gap: 7px;
+    background: linear-gradient(90deg, #FFF6EE, #FFFCF8);
+    border: 1px dashed rgba(240, 88, 42, .35); border-radius: 8px; padding: 6px 9px;
+  }
+  .livebar .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 3px var(--signal-ring); flex: none; }
+  .livebar code { font-family: var(--font-mono); font-size: 10px; color: #A34415; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .livebar .t { margin-left: auto; font-family: var(--font-mono); font-size: 9.5px; color: var(--signal); flex: none; }
+
+  .col.lane-doing .col-head .name { color: #A34415; }
+</style>
+</head>
+<body>
+<div class="atmosphere"></div>
+<div class="app">
+
+  <!-- ==================== SIDEBAR (new IA) ==================== -->
+  <aside class="sidebar">
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <div class="brand-mark"></div>
+      <div><div class="brand-name">OPC</div><div class="brand-sub">NEO STATION</div></div>
+    </a>
+
+    <a class="nav-item" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>
+      仪表盘
+    </a>
+    <a class="nav-item" href="inbox.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 3h5L16 13h5"/></svg>
+      收件箱 <span class="count">3</span>
+    </a>
+    <a class="nav-item" href="my-issues.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 19c1-3 3-4.2 5.5-4.2s4.5 1.2 5.5 4.2"/></svg>
+      我的 issue
+    </a>
+    <div class="nav-label">工作区</div>
+    <a class="nav-item active" href="issues.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="11" rx="1.5"/></svg>
+      Issues <span class="count">128</span>
+    </a>
+    <a class="nav-item" href="projects.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5.5v9L12 22l-9-5.5v-9L12 2z"/></svg>
+      项目 <span class="count">6</span>
+    </a>
+    <a class="nav-item" href="autopilots.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke-linejoin="round"/></svg>
+      自动化 <span class="count">4</span>
+    </a>
+    <a class="nav-item" href="agents.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V3M8 12h.01M16 12h.01M9 16h6"/></svg>
+      智能体 <span class="count">9</span>
+    </a>
+    <a class="nav-item" href="squads.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15.5 19c.4-1.8 1.6-3 3.5-3"/></svg>
+      小队 <span class="count">3</span>
+    </a>
+    <a class="nav-item" href="usage.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke-linecap="round"/></svg>
+      用量
+    </a>
+
+    <div class="fleet">
+      <div class="fleet-head"><span class="pulse"></span><span>舰队 · 2 执行中</span></div>
+      <a class="fleet-row" href="agents.html" style="text-decoration:none">
+        <div class="avatar agent working">DC</div>
+        <div><div class="fleet-name">Dev_Claude</div><div class="fleet-task">GAEA-618 · 京彩主题落地</div></div>
+      </a>
+      <a class="fleet-row" href="agents.html" style="text-decoration:none">
+        <div class="avatar agent working">GB</div>
+        <div><div class="fleet-name">GPT-Boy</div><div class="fleet-task">GAEA-604 · API 联调</div></div>
+      </a>
+    </div>
+
+    <div class="sidebar-bottom">
+      <a class="nav-item" href="settings.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.5a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.5h4l.4-2.5a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2z"/></svg>
+        设置
+      </a>
+      <div class="account">
+        <div class="avatar human">王</div>
+        <div class="who"><b>王均起</b><span>OWNER</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN ==================== -->
+  <div class="main">
+    <div class="topbar">
+      <span class="crumb"><b>GAEA_AI Neo Station</b> / Issues</span>
+      <div style="margin-left:auto" class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
+        搜索 issue、成员、智能体…
+        <span class="kbd">⌘K</span>
+      </div>
+      <button class="btn btn-ghost">导入</button>
+      <button class="btn btn-primary">＋ 新建 Issue</button>
+    </div>
+
+    <div class="board-head">
+      <span class="board-title">Issues</span>
+      <div class="view-tabs"><a class="on" href="#">看板</a><a href="#">列表</a><a href="#">泳道</a></div>
+      <div class="scope-tabs"><span class="on">全部</span><span>成员</span><span>智能体</span></div>
+    </div>
+
+    <div class="filter-row">
+      <span class="chip">状态 · 全部 ▾</span>
+      <span class="chip">优先级 ▾</span>
+      <span class="chip">负责人 ▾</span>
+      <span class="chip">项目 · 【产品】Neo Station ▾</span>
+      <span class="chip" style="border-style:dashed">＋ 筛选</span>
+    </div>
+
+    <div class="board">
+
+      <!-- TODO -->
+      <div class="col">
+        <div class="col-head">
+          <svg class="ring" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.4" fill="none" stroke="#93A6C6" stroke-width="2"/></svg>
+          <span class="name">待办</span><span class="n">08</span><span class="add">＋</span>
+        </div>
+        <div class="card">
+          <span class="id">GAEA-621</span>
+          <h4>移动端看板列宽自适应与横向滚动优化</h4>
+          <div class="card-foot"><span class="tag feat">前端</span><div class="avatar human" style="background:#5F7398">李</div><span class="due">7/08</span></div>
+        </div>
+        <div class="card">
+          <span class="id">GAEA-620</span>
+          <h4>评论附件支持批量上传与拖拽排序</h4>
+          <div class="card-foot"><span class="tag feat">前端</span><span class="tag p-high">P1</span><div class="avatar agent">GB</div><span class="due">7/09</span></div>
+        </div>
+        <div class="card">
+          <span class="id">GAEA-615</span>
+          <h4>Autopilot 定时触发的时区配置项</h4>
+          <div class="card-foot"><span class="tag infra">平台</span><div class="avatar human">王</div><span class="due">7/12</span></div>
+        </div>
+      </div>
+
+      <!-- IN PROGRESS -->
+      <div class="col lane-doing">
+        <div class="col-head">
+          <svg class="ring" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.4" fill="none" stroke="#F3D9C9" stroke-width="2"/><path d="M7 1.6 A5.4 5.4 0 0 1 12.4 7" fill="none" stroke="#F0582A" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="name">进行中</span><span class="n">04</span><span class="add">＋</span>
+        </div>
+        <a class="card working" href="issue-detail.html" style="text-decoration:none; display:block">
+          <span class="id">GAEA-618</span>
+          <h4>OPC 平台 Web 页面设计 · 京彩浅色主题</h4>
+          <div class="card-foot"><span class="tag design">设计</span><span class="tag p-high">P1</span><div class="avatar agent working">DC</div><span class="due">今天</span></div>
+          <div class="livebar"><span class="dot"></span><code class="js-live" data-live='["$ tokens.css → 京彩蓝 #1E5EDB 写入 --brand…","$ pnpm --filter ui build · 通过","$ 六视图浅色渲染 · 4/6 完成"]'>$ tokens.css → 京彩蓝 #1E5EDB 写入 --brand…</code><span class="t">实时</span></div>
+        </a>
+        <div class="card working">
+          <span class="id">GAEA-604</span>
+          <h4>Issue 评论 API 分页游标联调</h4>
+          <div class="card-foot"><span class="tag feat">后端</span><div class="avatar agent working">GB</div><span class="due">7/05</span></div>
+          <div class="livebar"><span class="dot"></span><code>$ pytest tests/comments — 18 passed, 2 running…</code><span class="t">实时</span></div>
+        </div>
+        <div class="card">
+          <span class="id">GAEA-611</span>
+          <h4>工作区成员权限矩阵梳理</h4>
+          <div class="card-foot"><span class="tag infra">平台</span><div class="avatar human" style="background:#17976B">陈</div><span class="due">7/10</span></div>
+        </div>
+      </div>
+
+      <!-- IN REVIEW -->
+      <div class="col">
+        <div class="col-head">
+          <svg class="ring" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.4" fill="none" stroke="#C7D9F2" stroke-width="2"/><path d="M7 1.6 A5.4 5.4 0 1 1 1.6 7" fill="none" stroke="#2E7CE6" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="name">评审中</span><span class="n">03</span><span class="add">＋</span>
+        </div>
+        <div class="card">
+          <span class="id">GAEA-616</span>
+          <h4>登录页 CLI 令牌回传流程加固</h4>
+          <div class="card-foot"><span class="tag infra">安全</span><div class="avatar agent">SEC</div><span class="due">PR #142</span></div>
+        </div>
+        <div class="card">
+          <span class="id">GAEA-609</span>
+          <h4>Squad 负责人路由规则文档化</h4>
+          <div class="card-foot"><span class="tag design">文档</span><div class="avatar human" style="background:#B26A00">赵</div><span class="due">PR #139</span></div>
+        </div>
+      </div>
+
+      <!-- DONE -->
+      <div class="col">
+        <div class="col-head">
+          <svg class="ring" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.2" fill="#17976B"/><path d="M4.2 7.2l2 2 3.6-4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="name">已完成</span><span class="n">21</span><span class="add">＋</span>
+        </div>
+        <div class="card" style="opacity:.82">
+          <span class="id">GAEA-608</span>
+          <h4>Issue 元数据 KV 编辑器</h4>
+          <div class="card-foot"><span class="tag feat">前端</span><div class="avatar agent">DC</div><span class="due">7/02</span></div>
+        </div>
+        <div class="card" style="opacity:.82">
+          <span class="id">GAEA-599</span>
+          <h4>看板拖拽排序持久化</h4>
+          <div class="card-foot"><span class="tag feat">前端</span><div class="avatar human" style="background:#5F7398">李</div><span class="due">6/30</span></div>
+        </div>
+        <div class="card" style="opacity:.82">
+          <span class="id">GAEA-597</span>
+          <h4>附件签名 URL 过期自动刷新</h4>
+          <div class="card-foot"><span class="tag infra">平台</span><div class="avatar agent">GB</div><span class="due">6/29</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

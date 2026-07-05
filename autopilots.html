@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OPC · 自动化</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .page-pad { padding: 20px 24px; }
+  .page-title { font-family: var(--font-display); font-size: 21px; font-weight: 700; color: var(--ink-strong); }
+  .empty {
+    margin-top: 16px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-lg);
+    background: var(--surface-card); padding: 64px 24px; text-align: center; box-shadow: var(--shadow-card);
+  }
+  .empty .glyph { width: 56px; height: 56px; border-radius: 16px; background: var(--surface-subtle);
+    display: grid; place-items: center; margin: 0 auto 16px; color: var(--jc-blue-600); }
+  .empty .glyph svg { width: 26px; height: 26px; }
+  .empty h2 { font-size: 15px; font-weight: 600; color: var(--ink-strong); }
+  .empty p { font-size: 12.5px; color: var(--ink-soft); margin-top: 8px; line-height: 1.7; }
+  .empty .chip { margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="atmosphere"></div>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html" style="text-decoration:none">
+      <div class="brand-mark"></div>
+      <div><div class="brand-name">OPC</div><div class="brand-sub">NEO STATION</div></div>
+    </a>
+
+    <a class="nav-item" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>
+      仪表盘
+    </a>
+    <a class="nav-item" href="inbox.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 3h5L16 13h5"/></svg>
+      收件箱 <span class="count">3</span>
+    </a>
+    <a class="nav-item" href="my-issues.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 19c1-3 3-4.2 5.5-4.2s4.5 1.2 5.5 4.2"/></svg>
+      我的 issue
+    </a>
+    <div class="nav-label">工作区</div>
+    <a class="nav-item" href="issues.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="11" rx="1.5"/></svg>
+      Issues <span class="count">128</span>
+    </a>
+    <a class="nav-item" href="projects.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5.5v9L12 22l-9-5.5v-9L12 2z"/></svg>
+      项目 <span class="count">6</span>
+    </a>
+    <a class="nav-item active" href="autopilots.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke-linejoin="round"/></svg>
+      自动化 <span class="count">4</span>
+    </a>
+    <a class="nav-item" href="agents.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V3M8 12h.01M16 12h.01M9 16h6"/></svg>
+      智能体 <span class="count">9</span>
+    </a>
+    <a class="nav-item" href="squads.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15.5 19c.4-1.8 1.6-3 3.5-3"/></svg>
+      小队 <span class="count">3</span>
+    </a>
+    <a class="nav-item" href="usage.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke-linecap="round"/></svg>
+      用量
+    </a>
+
+    <div class="fleet">
+      <div class="fleet-head"><span class="pulse"></span><span>舰队 · 2 执行中</span></div>
+      <a class="fleet-row" href="agents.html" style="text-decoration:none">
+        <div class="avatar agent working">DC</div>
+        <div><div class="fleet-name">Dev_Claude</div><div class="fleet-task">GAEA-618 · 京彩主题落地</div></div>
+      </a>
+      <a class="fleet-row" href="agents.html" style="text-decoration:none">
+        <div class="avatar agent working">GB</div>
+        <div><div class="fleet-name">GPT-Boy</div><div class="fleet-task">GAEA-604 · API 联调</div></div>
+      </a>
+    </div>
+
+    <div class="sidebar-bottom">
+      <a class="nav-item" href="settings.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 00-2-1.2L14.2 3h-4l-.4 2.5a7 7 0 00-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 005.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 002 1.2l.4 2.5h4l.4-2.5a7 7 0 002-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2z"/></svg>
+        设置
+      </a>
+      <div class="account">
+        <div class="avatar human">王</div>
+        <div class="who"><b>王均起</b><span>OWNER</span></div>
+      </div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <span class="crumb"><b>GAEA_AI Neo Station</b> / 自动化</span>
+      <div style="margin-left:auto" class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
+        搜索 issue、成员、智能体…
+        <span class="kbd">⌘K</span>
+      </div>
+      <a class="btn btn-primary" href="issues.html" style="text-decoration:none">＋ 新建 Issue</a>
+    </div>
+    <div class="page-pad">
+      <div class="page-title">自动化</div>
+      <div class="empty">
+        <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke-linejoin="round"/></svg></div>
+        <h2>自动化 · 功能逻辑保留</h2>
+        <p>定时 / Webhook / 手动触发的自动化任务，逻辑与现网一致。<br>本演示站聚焦京彩主题视觉走查，此页面以空态展示。</p>
+        <span class="chip">演示数据 · v3 设计</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

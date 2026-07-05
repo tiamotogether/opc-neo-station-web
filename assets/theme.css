@@ -1,0 +1,218 @@
+/* ============================================================
+   OPC · Neo Station — 京彩 Day Console
+   Light-first theme tokens, palette aligned with 京彩大创
+   (Beijing College Student Innovation & Entrepreneurship
+   Competition) key visual: royal blue → azure waves,
+   orange → flame "彩" swoosh, golden sun dot.
+   ============================================================ */
+
+:root {
+  /* ---- 京彩 brand hues ---- */
+  --jc-navy-950: #081C46;
+  --jc-navy-900: #0C2B66;
+  --jc-blue-700: #1240A8;
+  --jc-blue-600: #1E5EDB;   /* 京彩蓝 · primary */
+  --jc-blue-500: #2E7CE6;
+  --jc-azure:    #35A2E8;   /* 天青 · secondary */
+  --jc-sky:      #7CC4F5;
+  --jc-ice:      #D6E9FB;
+
+  --jc-gold:     #FDBA2D;   /* 金日 */
+  --jc-orange:   #F9A825;   /* 京彩橙 */
+  --jc-flame:    #F0582A;   /* 彩焰 */
+
+  /* ---- gradients ---- */
+  --grad-cai:  linear-gradient(135deg, #FDBA2D 0%, #F9A825 38%, #F0582A 100%);
+  --grad-jing: linear-gradient(135deg, #1E5EDB 0%, #2E7CE6 55%, #35A2E8 100%);
+  --grad-deep: linear-gradient(150deg, #0C2B66 0%, #1240A8 48%, #1E5EDB 100%);
+
+  /* ---- light surfaces (day shift, primary theme) ---- */
+  --surface-page:   #F3F7FD;
+  --surface-card:   #FFFFFF;
+  --surface-subtle: #EAF1FB;
+  --surface-inset:  #E1EBF8;
+  --surface-rail:   #FBFDFF;
+
+  --border-soft:   #DCE7F6;
+  --border-strong: #C3D5EE;
+
+  /* ---- ink ---- */
+  --ink-strong: #0F2653;
+  --ink-body:   #33456B;
+  --ink-soft:   #5F7398;
+  --ink-faint:  #93A6C6;
+
+  /* ---- semantic ---- */
+  --ok:     #17976B;
+  --warn:   #E08A00;
+  --danger: #DE3B44;
+  --info:   #2E7CE6;
+
+  /* ---- agent activity signal = 彩带 orange (rule: ONLY agent
+         activity may use the cai gradient / flame hue) ---- */
+  --signal:      #F0582A;
+  --signal-soft: #FDEFE4;
+  --signal-ring: rgba(240, 88, 42, .28);
+
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+
+  --shadow-card: 0 1px 2px rgba(12, 43, 102, .05), 0 8px 24px -12px rgba(12, 43, 102, .14);
+  --shadow-pop:  0 2px 6px rgba(12, 43, 102, .08), 0 20px 44px -18px rgba(12, 43, 102, .25);
+
+  --font-display: "Chakra Petch", "Noto Sans SC", sans-serif;
+  --font-body: "IBM Plex Sans", "Noto Sans SC", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans Mono CJK SC", monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  background: var(--surface-page);
+  color: var(--ink-body);
+  font-family: var(--font-body);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- 京彩 atmosphere: halftone dots + wave arcs, very subtle ---- */
+.atmosphere {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(circle at 88% -10%, rgba(53, 162, 232, .10), transparent 42%),
+    radial-gradient(circle at -6% 108%, rgba(30, 94, 219, .08), transparent 40%);
+}
+.atmosphere::before {
+  content: ""; position: absolute; right: 24px; top: 18px; width: 200px; height: 88px;
+  background-image: radial-gradient(circle, rgba(30, 94, 219, .18) 1.6px, transparent 1.6px);
+  background-size: 14px 14px;
+  -webkit-mask-image: linear-gradient(115deg, #000 30%, transparent 85%);
+}
+
+.app { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+
+/* ============================================================
+   SIDEBAR — new IA:
+   · WORKSPACE only (Issues / Projects / Agents / Squads)
+   · CONFIGURE section removed; Runtimes & Skills pages removed
+   · FLEET module stays
+   · Settings pinned to the bottom, next to account
+   ============================================================ */
+.sidebar {
+  width: 248px; flex: none;
+  background: var(--surface-rail);
+  border-right: 1px solid var(--border-soft);
+  display: flex; flex-direction: column;
+  padding: 20px 14px 14px;
+  gap: 4px;
+}
+
+.brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 18px; }
+.brand-mark {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: var(--grad-deep);
+  position: relative; overflow: hidden; flex: none;
+  box-shadow: 0 6px 14px -6px rgba(18, 64, 168, .55);
+}
+.brand-mark::before { /* 彩 swoosh */
+  content: ""; position: absolute; left: -8px; bottom: -12px; width: 34px; height: 34px;
+  background: var(--grad-cai); border-radius: 50% 50% 50% 0;
+  transform: rotate(-24deg);
+}
+.brand-mark::after { /* 金日 dot */
+  content: ""; position: absolute; right: 6px; top: 6px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--jc-gold);
+}
+.brand-name { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: .08em; color: var(--ink-strong); line-height: 1; }
+.brand-sub { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .22em; color: var(--jc-blue-600); margin-top: 4px; }
+
+.nav-label {
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .24em;
+  color: var(--ink-faint); padding: 12px 10px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 9px;
+  color: var(--ink-body); font-weight: 500; font-size: 13.5px;
+  position: relative;
+}
+.nav-item svg { width: 17px; height: 17px; flex: none; }
+.nav-item .count { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(30, 94, 219, .12), rgba(53, 162, 232, .07));
+  color: var(--jc-blue-700); font-weight: 600;
+}
+.nav-item.active::before {
+  content: ""; position: absolute; left: -14px; top: 7px; bottom: 7px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--grad-jing);
+}
+
+/* Fleet module */
+.fleet {
+  margin: 14px 4px 0; padding: 12px;
+  border: 1px solid var(--border-soft); border-radius: var(--radius-md);
+  background: var(--surface-card); box-shadow: var(--shadow-card);
+}
+.fleet-head { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
+.fleet-head .pulse {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--signal);
+  box-shadow: 0 0 0 4px var(--signal-ring);
+}
+.fleet-head span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .18em; color: var(--ink-soft); }
+.fleet-row { display: flex; align-items: center; gap: 9px; padding: 6px 0; }
+.fleet-row + .fleet-row { border-top: 1px dashed var(--border-soft); }
+.fleet-name { font-size: 12px; font-weight: 600; color: var(--ink-strong); line-height: 1.2; }
+.fleet-task { font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); }
+
+/* avatar shapes: circle = human, rounded-square + signal outline = agent */
+.avatar { width: 26px; height: 26px; flex: none; display: grid; place-items: center;
+  font-size: 10.5px; font-weight: 700; color: #fff; font-family: var(--font-display); }
+.avatar.human { border-radius: 50%; background: var(--jc-blue-500); }
+.avatar.agent { border-radius: 8px; background: var(--jc-navy-900); box-shadow: 0 0 0 2px var(--signal-ring); position: relative; }
+.avatar.agent.working { background: var(--grad-cai); box-shadow: 0 0 0 2px var(--signal-ring); }
+
+/* bottom block: Settings + account (Settings moved here from CONFIGURE) */
+.sidebar-bottom { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 2px; }
+.account { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; }
+.account .who { line-height: 1.15; }
+.account .who b { display: block; font-size: 12.5px; color: var(--ink-strong); }
+.account .who span { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); }
+
+/* ============================================================ MAIN */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.topbar {
+  height: 58px; flex: none; display: flex; align-items: center; gap: 14px;
+  padding: 0 22px; border-bottom: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, .72); backdrop-filter: blur(8px);
+}
+.crumb { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-soft); letter-spacing: .04em; }
+.crumb b { color: var(--ink-strong); font-weight: 600; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  border-radius: 9px; padding: 7px 14px; font-size: 12.5px; font-weight: 600;
+  font-family: var(--font-body); border: 1px solid transparent; white-space: nowrap;
+}
+.btn-primary { background: var(--grad-jing); color: #fff; box-shadow: 0 6px 16px -7px rgba(30, 94, 219, .6); }
+.btn-ghost { background: var(--surface-card); border-color: var(--border-strong); color: var(--ink-body); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .04em;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--surface-subtle); color: var(--ink-soft);
+  border: 1px solid var(--border-soft);
+}
+
+/* status rings (graphic status language, color-blind safe) */
+.ring { width: 14px; height: 14px; flex: none; }
+
+.search {
+  display: flex; align-items: center; gap: 8px; height: 34px;
+  border: 1px solid var(--border-strong); border-radius: 9px; padding: 0 12px;
+  background: var(--surface-card); color: var(--ink-faint);
+  font-size: 12.5px; min-width: 220px;
+}
+.kbd { font-family: var(--font-mono); font-size: 10px; border: 1px solid var(--border-strong); border-radius: 4px; padding: 1px 5px; margin-left: auto; color: var(--ink-faint); }

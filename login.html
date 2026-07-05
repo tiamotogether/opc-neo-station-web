@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OPC · 登录</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  body { overflow: hidden; }
+  .login { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+  /* ---- left: form ---- */
+  .form-side { width: 46%; display: flex; flex-direction: column; padding: 44px 72px; background: var(--surface-page); }
+  .logo-row { display: flex; align-items: center; gap: 12px; }
+  .form-wrap { margin: auto 0; max-width: 380px; width: 100%; align-self: center; }
+  .hello { font-family: var(--font-display); font-size: 27px; font-weight: 700; color: var(--ink-strong); }
+  .hello-sub { font-size: 13.5px; color: var(--ink-soft); margin: 8px 0 28px; line-height: 1.6; }
+  .field-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: .2em; color: var(--ink-faint); margin-bottom: 7px; }
+  .field { height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-card); display: flex; align-items: center; padding: 0 14px; color: var(--ink-body); font-size: 13.5px; margin-bottom: 16px; }
+  .field.focus { border-color: var(--jc-blue-600); box-shadow: 0 0 0 3px rgba(30, 94, 219, .15); }
+  .btn-block { width: 100%; justify-content: center; height: 44px; font-size: 14px; border-radius: 10px; }
+  .or { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--ink-faint); font-family: var(--font-mono); font-size: 10px; letter-spacing: .2em; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--border-soft); }
+  .alt { display: flex; gap: 10px; }
+  .alt .btn { flex: 1; justify-content: center; height: 42px; border-radius: 10px; }
+  .cli-note { margin-top: 22px; border: 1px dashed var(--border-strong); border-radius: 10px; padding: 11px 13px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft); background: var(--surface-card); }
+  .cli-note b { color: var(--jc-blue-700); }
+  .foot { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); letter-spacing: .1em; }
+
+  /* ---- right: 京彩 key visual ---- */
+  .hero-side { flex: 1; position: relative; overflow: hidden; background: var(--grad-deep); display: flex; align-items: center; justify-content: center; }
+  .hero-side::before { /* halftone dots */
+    content: ""; position: absolute; left: 46px; top: 42px; width: 210px; height: 120px;
+    background-image: radial-gradient(circle, rgba(255,255,255,.35) 1.7px, transparent 1.7px);
+    background-size: 15px 15px;
+    -webkit-mask-image: linear-gradient(120deg, #000 30%, transparent 90%);
+  }
+  .wave { position: absolute; inset: 0; }
+  .hero-content { position: relative; text-align: center; color: #fff; }
+  .orbit { position: relative; width: 300px; height: 300px; margin: 0 auto 36px; }
+  .orbit .ring1, .orbit .ring2 { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.28); }
+  .orbit .ring2 { inset: 34px; border-style: dashed; border-color: rgba(255,255,255,.22); }
+  .orbit .core {
+    position: absolute; inset: 92px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #4FB0F0, #1E5EDB 68%);
+    box-shadow: 0 24px 60px -18px rgba(8, 28, 70, .9), inset 0 2px 14px rgba(255,255,255,.35);
+  }
+  .orbit .swoosh { /* 彩带 */
+    position: absolute; left: -26px; top: 120px; width: 350px; height: 130px;
+    border-radius: 100% 100% 0 0 / 160% 160% 0 0;
+    border-top: 12px solid transparent;
+    background:
+      linear-gradient(var(--grad-deep)) padding-box,
+      var(--grad-cai) border-box;
+    background: none;
+  }
+  .orbit .sat { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--grad-cai); right: 20px; top: 34px; box-shadow: 0 0 0 6px rgba(249, 168, 37, .25); }
+  .orbit .sat2 { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #7CC4F5; left: 36px; bottom: 48px; }
+  .wordmark { font-family: var(--font-display); font-size: 46px; font-weight: 700; letter-spacing: .14em; line-height: 1; }
+  .wordmark-sub { font-family: var(--font-mono); font-size: 12px; letter-spacing: .5em; color: #9CCBF2; margin-top: 12px; }
+  .hero-cap { margin-top: 26px; font-size: 13px; color: rgba(255,255,255,.82); line-height: 1.8; }
+  .hero-cap .hl { color: var(--jc-gold); }
+</style>
+</head>
+<body>
+<div class="login">
+
+  <div class="form-side">
+    <div class="logo-row">
+      <div class="brand-mark"></div>
+      <div><div class="brand-name">OPC</div><div class="brand-sub">NEO STATION</div></div>
+    </div>
+
+    <div class="form-wrap">
+      <div class="hello">欢迎回到指挥台</div>
+      <div class="hello-sub">登录以查看你的工作区 —— 舰队正在等待下一条指令。</div>
+
+      <div class="field-label">邮箱</div>
+      <div class="field focus">wang@gaea-ai.cn<span style="margin-left:2px;border-left:1.5px solid var(--jc-blue-600);height:16px"></span></div>
+
+      <div class="field-label">密码</div>
+      <div class="field" style="color:var(--ink-faint); letter-spacing:.3em">••••••••••</div>
+
+      <a class="btn btn-primary btn-block" href="index.html" style="text-decoration:none">登 录</a>
+
+      <div class="or">或使用以下方式登录</div>
+      <div class="alt">
+        <button class="btn btn-ghost">G · Google 登录</button>
+        <button class="btn btn-ghost">⌘ · SSO 单点登录</button>
+      </div>
+
+      <div class="cli-note">$ opc login —— CLI 令牌回传：浏览器授权后自动写入 <b>~/.opc/credentials</b></div>
+    </div>
+
+    <div class="foot">© 2026 GAEA_AI · OPC NEO STATION · v2.4</div>
+  </div>
+
+  <div class="hero-side">
+    <svg class="wave" viewBox="0 0 900 1050" preserveAspectRatio="xMidYMid slice">
+      <path d="M-60 780 C 190 640, 330 900, 620 760 S 960 620, 1000 700" fill="none" stroke="rgba(124,196,245,.35)" stroke-width="2.5"/>
+      <path d="M-60 830 C 200 700, 340 950, 640 810 S 980 670, 1010 750" fill="none" stroke="rgba(124,196,245,.22)" stroke-width="2"/>
+      <path d="M-60 880 C 210 760, 350 1000, 660 860 S 1000 720, 1020 800" fill="none" stroke="rgba(124,196,245,.12)" stroke-width="2"/>
+      <path d="M-40 180 C 240 60, 420 300, 720 150" fill="none" stroke="rgba(253,186,45,.5)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-40 210 C 240 95, 420 330, 720 185" fill="none" stroke="rgba(240,88,42,.45)" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="hero-content">
+      <div class="orbit">
+        <div class="ring1"></div>
+        <div class="ring2"></div>
+        <div class="core"></div>
+        <div class="sat"></div>
+        <div class="sat2"></div>
+      </div>
+      <div class="wordmark">OPC</div>
+      <div class="wordmark-sub">NEO STATION</div>
+      <div class="hero-cap">一个指挥台，调度整支 Agent 舰队<br><span class="hl">京彩</span>主题 · Day Console</div>
+    </div>
+  </div>
+
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>
