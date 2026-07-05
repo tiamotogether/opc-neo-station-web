@@ -46,6 +46,10 @@ function check(name, ok, detail) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1600, height: 1000 });
 
+  // warm-up: first navigation on a cold headless profile can flake on the
+  // external fonts CDN (ERR_SOCKET_NOT_CONNECTED); it is not an app defect.
+  await page.goto(`${BASE}/index.html`, { waitUntil: "networkidle2", timeout: 30000 }).catch(() => {});
+
   const consoleErrors = [];
   const failedReqs = [];
   page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
